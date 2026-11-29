@@ -144,7 +144,35 @@ void gambarGame(){
         move(5 + y, 4);
         for(int x = 0; x < LEBAR_PETA; x++){
             char huruf = petaSekarang[y][x];
+
+            if (huruf == '#'){
+                attron(COLOR_PAIR(1));
+                printw("#");
+                attrof(COLOR_PAIR(1));
+            } else if (huruf == 'P' || huruf == '+'){
+                attron(COLOR_PAIR(2) | A_BOLD);
+                addch(SIMBOL_PEMAIN);
+                attrof(COLOR_PAIR(2) | A_BOLD);
+            } else if (huruf == 'B'){
+                attron(COLOR_PAIR(3));
+                printw("B");
+                attrof(COLOR_PAIR(3));
+            } else if (huruf == '*'){
+                attron(COLOR_PAIR(4));
+                printw("O");
+                attrof(COLOR_PAIR(4));
+            } else if (huruf == '.'){
+                attron(COLOR_PAIR(5));
+                printw(".");
+                attrof(COLOR_PAIR(5));
+            } else {
+                printw(" ");
+            }
         }
     }
 
+    mvprintw(20, 4, "Langkah: %d        Kotak di target: %d/%d", langkahLevel, hitungKotakPas(), jumlahKotak);
+    mvprintw(21, 4, "%c = pemain | B = kotak | . = target | O = kotak sudah ditarget", SIMBOL_PEMAIN);
+
+    refresh();
 }
