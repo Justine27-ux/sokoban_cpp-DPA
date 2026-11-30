@@ -288,5 +288,31 @@ int main() {
             continue
         }
         
+        tombol = getch();
+        switch(tombol){
+            case KEY_UP:
+                gerakPemain(-1, 0);
+                break;
+            case KEY_DOWN:
+                gerakPemain(1, 0);
+                break;
+            case KEY_LEFT:
+                gerakPemain(0, -1);
+                break;
+            case KEY_RIGHT:
+                gerakPemain(0, 1);
+                break;
+            case 'r':
+            case 'R':
+                muatLevel(levelAktif);
+                break;
+            case 'q':
+            case 'Q':
+                sedangMain = false;
+                break;
+        }
     }
+
+    endwin;
+    return 0;
 }
