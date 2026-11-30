@@ -226,3 +226,32 @@ void gambarGame(){
 
     refresh();
 }
+int main() {
+    totalLevel = hitungLevel();
+    if (totalLevel == 0) {
+        printf("Tidak ada file level ditemukan.\n");
+        printf("Pastikan folder 'levels' berisi level1.txt dan program dijalankan dari folder yang sama.\n");
+        return 1;
+    }
+    for (int i = 0; i < totalLevel; i++) {
+        if (!muatLevel(i)) {
+            printf("Error: %s\n", pesanError.c_str());
+            return 1;
+        }
+    }
+
+
+    initscr();
+    cbreak();
+    noecho();
+    keypad(stdscr, TRUE);
+    curs_set(0);
+
+
+    if (LINES < 24 || COLS < 70) {
+        endwin();
+        printf("Terminal terlalu kecil! Minimal 70 kolom x 24 baris.\n");
+        printf("Ukuran sekarang: %d kolom x %d baris.\n", COLS, LINES);
+        return 1;
+    }
+}
