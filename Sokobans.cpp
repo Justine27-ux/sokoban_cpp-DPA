@@ -21,32 +21,127 @@ int totalLevel = 0;
 int langkahLevel = 0;
 int totalLangkah = 0;
 
+string namaFileLevel(int levelKe) {
+    return "levels/level" + to_string(levelKe + 1) + ".txt";
+}
 
+void hapusKarakterR(string &baris) {
+    if (!baris.empty() && baris[baris.length() - 1] == '\r') {
+        baris.erase(baris.length() - 1);
+    }
+}
 
+int hitungLevel() {
+    int banyak = 0;
+    ifstream berkas;
 
+    while (banyak < MAKS_LEVEL) {
+        berkas.open(namaFileLevel(banyak));
+        if (!berkas.is_open()) {
+            break;
+        }
+        berkas.close();
+        berkas.clear();
+        banyak++;
+    }
+    return banyak;
+}
 
+bool muatLevel(int levelKe) {
+    string namaBerkas = namaFileLevel(levelKe);
+    ifstream berkas(namaBerkas);
 
+    if (!berkas.is_open()) {
+        pesanError = "Gagal membuka file" + namaBerkas;
+        return false;
+    }
 
+    for (int y = 0; y < TINGGI_PETA; y++) {
+        for (int x = 0; x < LEBAR_PETA; x++) {
+            petaSekarang[y][x] = ' ';
+        }petaSekarang[y][LEBAR_PETA] = '\0';
+    }
 
+    getline(berkas, namaLevel);
+    hapusKarakterR(namaLevel);
+    if (namaLevel.empty()) {
+        namaLevel = "Tanpa Nama";
+    }
 
+    jumlahKotak = 0;
+    langkahLevel = 0;
+    pemainX = -1;
+    pemainY = -1;
+    int jumlahTarget = 0;
+    int y = 0;
+    int nomorBaris = 1;
+    string baris;
 
+    while (getline(berkas, baris)) {
+        nomorBaris++;
+        hapusKarakterR(baris);
 
+        if (baris.empty()) {
+            continue;
+        }
 
+        if (y >= TINGGI_PETA) {
+            pesanError = namaBerkas + ": peta lebih dari " + to_string(TINGGI_PETA) + " baris";
+            berkas.close();
+            return false;
+        }
 
+        if ((int)baris.length() > LEBAR_PETA) {
+            pesanError = namaBerkas + " baris " + to_string(nomorBaris) + ": lebih dari " + to_string(LEBAR_PETA) + "kolom";
+            berkas.close();
+            return false;
+        }
+        
+        for (int x = 0; x < (int)baris.length(); x++) {
+            char huruf = baris[x];
 
+            if (huruf != '#' && huruf != ' ' && huruf != 'P' && huruf != 'B' && huruf != '.' && huruf != '+' && huruf != '*') {
+                pesanError = namaBerkas + " baris " + to_string(nomorBaris) + ": simbol '" + string(1, huruf) + "' tidak dikenal";
+                berkas.close();
+                return false; 
+            }
 
+            petaSekarang[y][x] = huruf;
 
+            if (huruf == 'P' || huruf == '+') {
+                if (pemainX != -1) {
+                    pesanError = namaBerkas + ": pemain lebih dari satu";
+                    berkas.close();
+                    return false;
+                }
+                pemainY = y;
+                pemainX = x;
+            }
+            if (huruf == 'B' || huruf == '*') {
+                jumlahKotak++;
+            }
+            if (huruf == '.' || huruf == '+' || huruf == '*') {
+                jumlahTarget++;
+            }
+        }
+        y++;
+    }
+    berkas.close();
 
-
-
-
-
-
-
-
-
-
-
+    if (pemainX == -1) {
+        pesanError = namaBerkas + ": tidak ada pemain (P)";
+        return false;
+    }
+    if (jumlahKotak == 0) {
+        pesanError = namaBerkas + ": tidak ada kotak (B)";
+        return false;
+    }
+    if (jumlahKotak != jumlahTarget) {
+        pesanError = namaBerkas + ": jumlah kotak (" + to_string(jumlahKotak) +") tidak sama dengan jumlah target (" + to_string(jumlahTarget) + ")";
+        return false;
+    }
+    return true;
+}
 
 //
 bool diDalamPeta(int x, int y) {
@@ -130,62 +225,13 @@ void gerakPemain(int dy, int dx) {
     totalLangkah++;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 //
 void gambarGame(){
-    clear()
+    clear();
 
     attron(COLOR_PAIR(1));
     mvprintw(1, 4, "===== GAME SOKOBAN =====");
-    attrof(COLOR_PAIR(1));
+    attroff(COLOR_PAIR(1));
 
     mvprintw(2, 4, "Level %d dari %d : %s", levelAktif + 1, totalLevel, namaLevel.c_str());
     mvprintw(3, 4, "Panah = bergerak | r = ulang level | q = keluar");
@@ -198,23 +244,23 @@ void gambarGame(){
             if (huruf == '#'){
                 attron(COLOR_PAIR(1));
                 printw("#");
-                attrof(COLOR_PAIR(1));
+                attroff(COLOR_PAIR(1));
             } else if (huruf == 'P' || huruf == '+'){
                 attron(COLOR_PAIR(2) | A_BOLD);
                 addch(SIMBOL_PEMAIN);
-                attrof(COLOR_PAIR(2) | A_BOLD);
+                attroff(COLOR_PAIR(2) | A_BOLD);
             } else if (huruf == 'B'){
                 attron(COLOR_PAIR(3));
                 printw("B");
-                attrof(COLOR_PAIR(3));
+                attroff(COLOR_PAIR(3));
             } else if (huruf == '*'){
                 attron(COLOR_PAIR(4));
                 printw("O");
-                attrof(COLOR_PAIR(4));
+                attroff(COLOR_PAIR(4));
             } else if (huruf == '.'){
                 attron(COLOR_PAIR(5));
                 printw(".");
-                attrof(COLOR_PAIR(5));
+                attroff(COLOR_PAIR(5));
             } else {
                 printw(" ");
             }
@@ -239,6 +285,7 @@ int main() {
             return 1;
         }
     }
+    muatLevel(levelAktif);
 
     initscr();
     cbreak();
@@ -262,7 +309,7 @@ int main() {
         init_pair(5, COLOR_MAGENTA, COLOR_BLACK);
     }
 
-    muatLevel = true;
+    bool sedangMain = true;
 
     while(sedangMain){
         gambarGame();
@@ -271,7 +318,7 @@ int main() {
             attron(COLOR_PAIR(4));
             if(levelAktif < totalLevel - 1){
                 mvprintw(23, 4, "LEVEL SELESAI! Tekan tombola apa saja");
-                attrof(COLOR_PAIR(4));
+                attroff(COLOR_PAIR(4));
                 refresh();
                 flushinp();
                 getch();
@@ -279,16 +326,16 @@ int main() {
                 muatLevel(levelAktif);
             } else {
                 mvprintw(23, 4, "SELAMAT! Semua level selesai");
-                attrof(COLOR_PAIR(4));
+                attroff(COLOR_PAIR(4));
                 refresh();
                 flushinp();
                 getch();
                 sedangMain = false;
             }
-            continue
+            continue;
         }
         
-        tombol = getch();
+        int tombol = getch();
         switch(tombol){
             case KEY_UP:
                 gerakPemain(-1, 0);
