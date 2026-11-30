@@ -240,18 +240,53 @@ int main() {
         }
     }
 
-
     initscr();
     cbreak();
     noecho();
     keypad(stdscr, TRUE);
     curs_set(0);
 
-
     if (LINES < 24 || COLS < 70) {
         endwin();
         printf("Terminal terlalu kecil! Minimal 70 kolom x 24 baris.\n");
         printf("Ukuran sekarang: %d kolom x %d baris.\n", COLS, LINES);
         return 1;
+    }
+
+    if(has_colors()){
+        start_color();
+        init_pair(1, COLOR_CYAN, COLOR_BLACK);
+        init_pair(2, COLOR_YELLOW, COLOR_BLACK);
+        init_pair(3, COLOR_RED, COLOR_BLACK);
+        init_pair(4, COLOR_GREEN, COLOR_BLACK);
+        init_pair(5, COLOR_MAGENTA, COLOR_BLACK);
+    }
+
+    muatLevel = true;
+
+    while(sedangMain){
+        gambarGame();
+
+        if(cekMenang()){
+            attron(COLOR_PAIR(4));
+            if(levelAktif < totalLevel - 1){
+                mvprintw(23, 4, "LEVEL SELESAI! Tekan tombola apa saja");
+                attrof(COLOR_PAIR(4));
+                refresh();
+                flushinp();
+                getch();
+                levelAktif++;
+                muatLevel(levelAktif);
+            } else {
+                mvprintw(23, 4, "SELAMAT! Semua level selesai");
+                attrof(COLOR_PAIR(4));
+                refresh();
+                flushinp();
+                getch();
+                sedangMain = false;
+            }
+            continue
+        }
+        
     }
 }
