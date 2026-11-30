@@ -130,62 +130,13 @@ void gerakPemain(int dy, int dx) {
     totalLangkah++;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 //
 void gambarGame(){
-    clear()
+    clear();
 
     attron(COLOR_PAIR(1));
     mvprintw(1, 4, "===== GAME SOKOBAN =====");
-    attrof(COLOR_PAIR(1));
+    attroff(COLOR_PAIR(1));
 
     mvprintw(2, 4, "Level %d dari %d : %s", levelAktif + 1, totalLevel, namaLevel.c_str());
     mvprintw(3, 4, "Panah = bergerak | r = ulang level | q = keluar");
@@ -198,23 +149,23 @@ void gambarGame(){
             if (huruf == '#'){
                 attron(COLOR_PAIR(1));
                 printw("#");
-                attrof(COLOR_PAIR(1));
+                attroff(COLOR_PAIR(1));
             } else if (huruf == 'P' || huruf == '+'){
                 attron(COLOR_PAIR(2) | A_BOLD);
                 addch(SIMBOL_PEMAIN);
-                attrof(COLOR_PAIR(2) | A_BOLD);
+                attroff(COLOR_PAIR(2) | A_BOLD);
             } else if (huruf == 'B'){
                 attron(COLOR_PAIR(3));
                 printw("B");
-                attrof(COLOR_PAIR(3));
+                attroff(COLOR_PAIR(3));
             } else if (huruf == '*'){
                 attron(COLOR_PAIR(4));
                 printw("O");
-                attrof(COLOR_PAIR(4));
+                attroff(COLOR_PAIR(4));
             } else if (huruf == '.'){
                 attron(COLOR_PAIR(5));
                 printw(".");
-                attrof(COLOR_PAIR(5));
+                attroff(COLOR_PAIR(5));
             } else {
                 printw(" ");
             }
@@ -271,7 +222,7 @@ int main() {
             attron(COLOR_PAIR(4));
             if(levelAktif < totalLevel - 1){
                 mvprintw(23, 4, "LEVEL SELESAI! Tekan tombola apa saja");
-                attrof(COLOR_PAIR(4));
+                attroff(COLOR_PAIR(4));
                 refresh();
                 flushinp();
                 getch();
@@ -279,7 +230,7 @@ int main() {
                 muatLevel(levelAktif);
             } else {
                 mvprintw(23, 4, "SELAMAT! Semua level selesai");
-                attrof(COLOR_PAIR(4));
+                attroff(COLOR_PAIR(4));
                 refresh();
                 flushinp();
                 getch();
