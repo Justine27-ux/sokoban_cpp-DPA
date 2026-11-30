@@ -360,6 +360,6 @@ int main() {
         }
     }
 
-    endwin;
+    endwin();
     return 0;
 }
