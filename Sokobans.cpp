@@ -53,7 +53,6 @@ bool diDalamPeta(int x, int y) {
     return x >= 0 && x < LEBAR_PETA && y >= 0 && y < TINGGI_PETA;
 }
 
-
 int hitungKotakPas() {
     int pas = 0;
     for (int y = 0; y < TINGGI_PETA; y++) {
@@ -66,7 +65,6 @@ int hitungKotakPas() {
     return pas;
 }
 
-
 bool cekMenang() {
     for (int y = 0; y < TINGGI_PETA; y++) {
         for (int x = 0; x < LEBAR_PETA; x++) {
@@ -78,7 +76,59 @@ bool cekMenang() {
     return true;
 }
 
+void gerakPemain(int dy, int dx) {
+    int tujuanX = pemainX + dx;
+    int tujuanY = pemainY + dy;
 
+    if (!diDalamPeta(tujuanX, tujuanY)) {
+        return;
+    }
+    if (petaSekarang[tujuanY][tujuanX] == '#') {
+        return;
+    }
+
+    if (petaSekarang[tujuanY][tujuanX] == 'B' || petaSekarang[tujuanY][tujuanX] == '*') {
+        int dorongX = tujuanX + dx;
+        int dorongY = tujuanY + dy;
+
+        if (!diDalamPeta(dorongX, dorongY)) {
+            return;
+        }
+
+        if (petaSekarang[dorongY][dorongX] == ' ' || petaSekarang[dorongY][dorongX] == '.') {
+            if (petaSekarang[dorongY][dorongX] == '.') {
+                petaSekarang[dorongY][dorongX] = '*';
+            } else {
+                petaSekarang[dorongY][dorongX] = 'B';
+            }
+
+            if (petaSekarang[tujuanY][tujuanX] == '*') {
+                petaSekarang[tujuanY][tujuanX] = '.';
+            } else {
+                petaSekarang[tujuanY][tujuanX] = ' ';
+            }
+        } else {
+            return;
+        }
+    }
+
+    if (petaSekarang[pemainY][pemainX] == '+') {
+        petaSekarang[pemainY][pemainX] = '.';
+    } else {
+        petaSekarang[pemainY][pemainX] = ' ';
+    }
+
+    if (petaSekarang[tujuanY][tujuanX] == '.') {
+        petaSekarang[tujuanY][tujuanX] = '+';
+    } else {
+        petaSekarang[tujuanY][tujuanX] = 'P';
+    }
+
+    pemainY = tujuanY;
+    pemainX = tujuanX;
+    langkahLevel++;
+    totalLangkah++;
+}
 
 
 
